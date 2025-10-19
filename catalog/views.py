@@ -1,6 +1,7 @@
 from django.http import HttpResponse
 from django.shortcuts import render
 from catalog.models import Book, Author, BookInstance, Genre
+from django.views import generic
 
 
 def index(request):
@@ -20,4 +21,13 @@ def index(request):
 
     return render(request, 'catalog/index.html', context)
 
-# Temporary test comment for part2 commit
+
+class BookListView(generic.ListView):
+    model = Book
+    context_object_name = 'book_list'
+    template_name = 'catalog/book_list.html'
+    paginate_by = 1
+
+
+class BookDetailView(generic.DetailView):
+    model = Book
