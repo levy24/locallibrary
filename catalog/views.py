@@ -9,6 +9,7 @@ from django.urls import reverse, reverse_lazy
 from django.contrib.auth.decorators import permission_required
 from .forms import RenewBookForm
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
+from django.views.generic.detail import DetailView
 from catalog.forms import AuthorForm
 import datetime
 
@@ -29,10 +30,11 @@ def renew_book_librarian(request, pk):
             book_instance.save()
 
             return HttpResponseRedirect(reverse('my-borrowed'))
-    
+
     # Nếu là GET (hoặc method khác) → hiển thị form mặc định
     else:
-        proposed_renewal_date = datetime.date.today() + datetime.timedelta(weeks=3)
+        proposed_renewal_date = datetime.date.today()
+        + datetime.timedelta(weeks=3)
         form = RenewBookForm(initial={'renewal_date': proposed_renewal_date})
 
     context = {
@@ -67,7 +69,8 @@ class BookListView(generic.ListView):
     model = Book
     context_object_name = 'book_list'
     template_name = 'catalog/book_list.html'
-    paginate_by = 1
+    paginate_by = 10
+    ordering = ['title']
     login_url = '/accounts/login/'
     redirect_field_name = 'next'
 
@@ -87,18 +90,22 @@ class LoanedBooksByUserListView(LoginRequiredMixin, generic.ListView):
         return BookInstance.objects.filter(
             borrower=self.request.user
         ).filter(status__exact='o').order_by('due_back')
-        
+
 
 class AuthorCreate(CreateView):
     model = Author
     form_class = AuthorForm
 
-    
+
 class AuthorUpdate(UpdateView):
     model = Author
     form_class = AuthorForm
-    
+
 
 class AuthorDelete(DeleteView):
     model = Author
     success_url = reverse_lazy('authors')
+
+
+class AuthorDetailView(DetailView):
+    model = Author

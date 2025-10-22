@@ -22,7 +22,8 @@ class RenewBookForm(forms.Form):
 
         # ✅ Check if the date is in the allowed range (within 4 weeks)
         if data > datetime.date.today() + datetime.timedelta(weeks=4):
-            raise ValidationError(_("Invalid date - renewal more than 4 weeks ahead"))
+            raise ValidationError(_("Invalid date - renewal more than"
+                                    "4 weeks ahead"))
 
         # ✅ Always return the cleaned data
         return data
