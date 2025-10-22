@@ -16,12 +16,4 @@
     <p>There are no books borrowed.</p>
   {% endif %}
 
-  {% if perms.catalog.can_mark_returned %}
-    <a href="{% url 'book-return' bookinst.id %}" class="btn btn-success">
-        Mark returned
-    </a>
-    {% else %}
-        <p>You do not have permission to mark this book as returned.</p>
-    {% endif %}
-
 {% endblock %}

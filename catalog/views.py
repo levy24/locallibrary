@@ -1,9 +1,46 @@
-from django.http import HttpResponse
+from django.http import HttpResponseRedirect
 from django.shortcuts import render
 from catalog.models import Book, Author, BookInstance, Genre
 from django.views import generic
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views import View
+from django.shortcuts import render, get_object_or_404
+from django.urls import reverse, reverse_lazy
+from django.contrib.auth.decorators import permission_required
+from .forms import RenewBookForm
+from django.views.generic.edit import CreateView, UpdateView, DeleteView
+from catalog.forms import AuthorForm
+import datetime
+
+
+@permission_required('catalog.can_mark_returned')
+def renew_book_librarian(request, pk):
+    """View function for renewing a specific BookInstance by librarian."""
+
+    book_instance = get_object_or_404(BookInstance, pk=pk)
+
+    # Nếu request là POST → xử lý dữ liệu form
+    if request.method == 'POST':
+        form = RenewBookForm(request.POST)
+
+        if form.is_valid():
+            # Cập nhật renewal_date từ dữ liệu người dùng
+            book_instance.due_back = form.cleaned_data['renewal_date']
+            book_instance.save()
+
+            return HttpResponseRedirect(reverse('my-borrowed'))
+    
+    # Nếu là GET (hoặc method khác) → hiển thị form mặc định
+    else:
+        proposed_renewal_date = datetime.date.today() + datetime.timedelta(weeks=3)
+        form = RenewBookForm(initial={'renewal_date': proposed_renewal_date})
+
+    context = {
+        'form': form,
+        'book_instance': book_instance,
+    }
+
+    return render(request, 'catalog/book_renew_librarian.html', context)
 
 
 def index(request):
@@ -50,3 +87,18 @@ class LoanedBooksByUserListView(LoginRequiredMixin, generic.ListView):
         return BookInstance.objects.filter(
             borrower=self.request.user
         ).filter(status__exact='o').order_by('due_back')
+        
+
+class AuthorCreate(CreateView):
+    model = Author
+    form_class = AuthorForm
+
+    
+class AuthorUpdate(UpdateView):
+    model = Author
+    form_class = AuthorForm
+    
+
+class AuthorDelete(DeleteView):
+    model = Author
+    success_url = reverse_lazy('authors')
